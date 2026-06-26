@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ultimate AI Agent</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: #0a0a0a;
+            color: #e5e5e5;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .header {
+            background: #141414;
+            border-bottom: 1px solid #2a2a2a;
+            padding: 12px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 18px;
+            font-weight: 600;
+        }
+        
+        .logo-icon {
+            width: 32px;
+            height: 32px;
+            background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            font-weight: bold;
+        }
+        
+        .header-controls {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+        
+        select, button {
+            background: #1e1e1e;
+            color: #e5e5e5;
+            border: 1px solid #2a2a2a;
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 13px;
+            cursor: pointer;
+        }
+        
+        select:hover, button:hover { border-color: #3b82f6; }
+        
+        button.primary {
+            background: #3b82f6;
+            border-color: #3b82f6;
+        }
+        
+        .main {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+        }
+        
+        .chat-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+        }
+        
+        .message {
+            margin-bottom: 20px;
+            animation: fadeIn 0.2s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .message-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+        
+        .avatar {
+            width: 28px;
+            height: 28px;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        
+        .user .avatar { background: #3b82f6; }
+        .assistant .avatar { background: #8b5cf6; }
+        
+        .message-content {
+            background: #141414;
+            border-radius: 12px;
+            padding: 14px 16px;
+            line-height: 1.6;
+            font-size: 14px;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            margin-left: 40px;
+        }
+        
+        .user .message-content {
+            background: #3b82f6;
+            color: white;
+        }
+        
+        .message-content img {
+            max-width: 100%;
+            border-radius: 8px;
+            margin-top: 10px;
+        }
+        
+        .tool-call {
+            background: #1a1a2e;
+            border: 1px solid #3b82f6;
+            border-radius: 8px;
+            padding: 10px 14px;
+            margin: 8px 0 8px 40px;
+            font-size: 12px;
+            font-family: monospace;
+        }
+        
+        .tool-call .tool-name { color: #3b82f6; font-weight: bold; }
+        .tool-call .tool-args { color: #888; margin-top: 4px; }
+        .tool-call .tool-result { color: #22c55e; margin-top: 8px; padding-top: 8px; border-top: 1px solid #2a2a2a; }
+        .tool-call.running { border-color: #f59e0b; }
+        .tool-call.success { border-color: #22c55e; }
+        .tool-call.error { border-color: #ef4444; }
+        
+        .input-area {
+            padding: 16px 20px;
+            background: #141414;
+            border-top: 1px solid #2a2a2a;
+        }
+        
+        .input-wrapper {
+            display: flex;
+            gap: 10px;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        
+        textarea {
+            flex: 1;
+            background: #1e1e1e;
+            color: #e5e5e5;
+            border: 1px solid #2a2a2a;
+            border-radius: 10px;
+            padding: 12px 16px;
+            font-size: 14px;
+            font-family: inherit;
+            resize: none;
+            min-height: 48px;
+            max-height: 200px;
+        }
+        
+        textarea:focus { outline: none; border-color: #3b82f6; }
+        
+        .send-btn {
+            width: 60px;
+            height: 48px;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+        
+        .send-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+        
+        .sidebar {
+            width: 300px;
+            background: #141414;
+            border-left: 1px solid #2a2a2a;
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+        }
+        
+        .sidebar-header {
+            padding: 14px 16px;
+            border-bottom: 1px solid #2a2a2a;
+            font-size: 13px;
+            font-weight: 600;
+            background: #141414;
+            position: sticky;
+            top: 0;
+        }
+        
+        .sidebar-content {
+            flex: 1;
+            padding: 14px;
+        }
+        
+        .model-item {
+            padding: 10px 12px;
+            background: #1e1e1e;
+            border-radius: 6px;
+            margin-bottom: 8px;
+            cursor: pointer;
+            border: 1px solid transparent;
+        }
+        
+        .model-item:hover { border-color: #3b82f6; }
+        .model-item.active { border-color: #22c55e; background: #1a2e1a; }
+        .model-item .name { font-weight: 600; font-size: 14px; }
+        .model-item .info { color: #888; font-size: 11px; margin-top: 4px; }
+        
+        .section {
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid #2a2a2a;
+        }
+        
+        .section-title {
+            font-size: 12px;
+            font-weight: 600;
+            color: #888;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+        }
+        
+        .tool-item {
+            padding: 6px 10px;
+            font-size: 11px;
+            color: #888;
+        }
+        
+        .tool-item .name { color: #3b82f6; }
+        
+        .stats {
+            padding: 12px 14px;
+            border-top: 1px solid #2a2a2a;
+            font-size: 11px;
+            color: #888;
+            background: #141414;
+            position: sticky;
+            bottom: 0;
+        }
+        
+        .stat-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 3px 0;
+        }
+        
+        .welcome {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            text-align: center;
+            padding: 40px;
+        }
+        
+        .welcome h1 { font-size: 32px; margin-bottom: 12px; color: #3b82f6; }
+        .welcome p { color: #888; max-width: 500px; line-height: 1.6; margin-bottom: 30px; }
+        
+        .examples {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            max-width: 600px;
+        }
+        
+        .example {
+            background: #141414;
+            border: 1px solid #2a2a2a;
+            border-radius: 12px;
+            padding: 16px;
+            text-align: left;
+            cursor: pointer;
+        }
+        
+        .example:hover { border-color: #3b82f6; }
+        .example .icon { font-size: 16px; margin-bottom: 8px; font-weight: 600; }
+        .example .text { font-size: 13px; color: #888; }
+        
+        .status-bar {
+            padding: 8px 16px;
+            background: #1e1e1e;
+            border-top: 1px solid #2a2a2a;
+            font-size: 11px;
+            color: #888;
+            display: flex;
+            justify-content: space-between;
+        }
+        
+        .status-connected { color: #22c55e; }
+        .status-disconnected { color: #ef4444; }
+        
+        .typing-indicator {
+            display: inline-block;
+            padding: 14px 16px;
+            margin-left: 40px;
+        }
+        
+        .typing-indicator span {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            background: #888;
+            border-radius: 50%;
+            margin: 0 2px;
+            animation: typing 1.4s infinite;
+        }
+        
+        .typing-indicator span:nth-child(2) { animation-delay: 0.2s; }
+        .typing-indicator span:nth-child(3) { animation-delay: 0.4s; }
+        
+        @keyframes typing {
+            0%, 100% { opacity: 0.3; transform: translateY(0); }
+            50% { opacity: 1; transform: translateY(-5px); }
+        }
+        
+        .badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 10px;
+            font-weight: 600;
+        }
+        
+        .badge-new { background: #22c55e; color: white; }
+        .badge-cloud { background: #3b82f6; color: white; }
+        .badge-local { background: #f59e0b; color: black; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="logo">
+            <div class="logo-icon">AI</div>
+            <span>Ultimate AI Agent</span>
+            <span class="badge badge-new">v2.0</span>
+        </div>
+        <div class="header-controls">
+            <select id="mode">
+                <option value="standard">Standard</option>
+                <option value="uncensored">Uncensored</option>
+                <option value="coding">Coding</option>
+                <option value="creative">Creative</option>
+            </select>
+            <button onclick="toggleVoice()" id="voiceBtn" title="Voice Mode" style="background:#1e1e1e;">🎤 Voice</button>
+            <button onclick="clearChat()">New Chat</button>
+        </div>
+    </div>
+    
+    <div class="main">
+        <div class="chat-area">
+            <div class="messages" id="messages">
+                <div class="welcome" id="welcome">
+                    <h1>Ultimate AI Agent</h1>
+                    <p>Free AI with 17+ tools! Try asking about weather, stocks, or take a screenshot.</p>
+                    <div class="examples">
+                        <div class="example" onclick="useExample(this)">
+                            <div class="icon">Weather</div>
+                            <div class="text">What's the weather in Tokyo?</div>
+                        </div>
+                        <div class="example" onclick="useExample(this)">
+                            <div class="icon">Screenshot</div>
+                            <div class="text">Take a screenshot of example.com</div>
+                        </div>
+                        <div class="example" onclick="useExample(this)">
+                            <div class="icon">Stocks</div>
+                            <div class="text">What's Apple's stock price?</div>
+                        </div>
+                        <div class="example" onclick="useExample(this)">
+                            <div class="icon">Joke</div>
+                            <div class="text">Tell me a joke</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="input-area">
+                <div class="input-wrapper">
+                    <textarea id="input" placeholder="Ask me anything..." rows="1" onkeydown="handleKeyDown(event)"></textarea>
+                    <button class="send-btn primary" onclick="sendMessage()" id="sendBtn">Send</button>
+                </div>
+            </div>
+            
+            <div class="status-bar">
+                <span id="connectionStatus">Connecting...</span>
+                <span id="modelStatus">Model: phi3 (Local)</span>
+            </div>
+        </div>
+        
+        <div class="sidebar">
+            <div class="sidebar-header">Models</div>
+            <div class="sidebar-content">
+                <div class="model-item active" onclick="selectModel('phi3', this)">
+                    <div class="name">phi3 <span class="badge badge-local">Local</span></div>
+                    <div class="info">Fastest - 2.3GB</div>
+                </div>
+                <div class="model-item" onclick="selectModel('llama3.1', this)">
+                    <div class="name">llama3.1 <span class="badge badge-local">Local</span></div>
+                    <div class="info">Smartest - 4.7GB</div>
+                </div>
+                <div class="model-item" onclick="selectModel('dolphin-mistral', this)">
+                    <div class="name">dolphin-mistral <span class="badge badge-local">Local</span></div>
+                    <div class="info">Uncensored - 4.1GB</div>
+                </div>
+                <div class="model-item" onclick="selectModel('codellama', this)">
+                    <div class="name">codellama <span class="badge badge-local">Local</span></div>
+                    <div class="info">Coding - 3.8GB</div>
+                </div>
+                
+                <div class="section">
+                    <div class="section-title">Cloud Models (Free)</div>
+                    <div class="model-item" onclick="selectModel('nvidia', this)">
+                        <div class="name">NVIDIA NIM <span class="badge badge-cloud">Cloud</span></div>
+                        <div class="info">Unlimited - Fast!</div>
+                    </div>
+                    <div class="model-item" onclick="selectModel('cerebras', this)">
+                        <div class="name">Cerebras <span class="badge badge-cloud">Cloud</span></div>
+                        <div class="info">1M tokens/day</div>
+                    </div>
+                    <div class="model-item" onclick="selectModel('freellmapi', this)">
+                        <div class="name">FreeLLMAPI <span class="badge badge-cloud">Cloud</span></div>
+                        <div class="info">1.7B tokens/month - Your API</div>
+                    </div>
+                </div>
+                
+                <div class="section">
+                    <div class="section-title">Browser Tools</div>
+                    <div class="tool-item"><span class="name">browser_open</span> - Open URL</div>
+                    <div class="tool-item"><span class="name">browser_screenshot</span> - Screenshot</div>
+                    <div class="tool-item"><span class="name">browser_extract</span> - Extract text</div>
+                    <div class="tool-item"><span class="name">browser_fill_form</span> - Fill forms</div>
+                    <div class="tool-item"><span class="name">browser_click</span> - Click elements</div>
+                    <div style="font-size:10px;color:#888;margin-top:8px;padding:0 10px;">
+                        Install: pip install playwright && python -m playwright install chromium
+                    </div>
+                </div>
+            </div>
+            
+            <div class="stats">
+                <div class="stat-item"><span>Messages</span><span id="statMessages">0</span></div>
+                <div class="stat-item"><span>Tools Used</span><span id="statTools">0</span></div>
+                <div class="stat-item"><span>Provider</span><span id="statProvider">Ollama</span></div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="/static/voice.js"></script>
+    <script>
+        var sessionId = 'sess_' + Math.random().toString(36).substr(2, 9);
+        var ws = null;
+        var isProcessing = false;
+        var toolsUsed = [];
+        var voiceManager = null;
+        var voiceMode = false;
+        
+        // Initialize voice manager
+        document.addEventListener('DOMContentLoaded', function() {
+            voiceManager = new VoiceManager();
+            console.log('Voice manager initialized:', voiceManager.getStatus());
+        });
+        
+        function connectWebSocket() {
+            var mode = document.getElementById('mode').value;
+            var wsUrl = 'ws://' + window.location.hostname + ':' + window.location.port + '/ws/' + sessionId + '?mode=' + mode;
+            
+            ws = new WebSocket(wsUrl);
+            
+            ws.onopen = function() {
+                document.getElementById('connectionStatus').textContent = 'Connected';
+                document.getElementById('connectionStatus').className = 'status-connected';
+            };
+            
+            ws.onmessage = function(event) {
+                var data = JSON.parse(event.data);
+                handleMessage(data);
+            };
+            
+            ws.onclose = function() {
+                document.getElementById('connectionStatus').textContent = 'Disconnected';
+                document.getElementById('connectionStatus').className = 'status-disconnected';
+                setTimeout(connectWebSocket, 3000);
+            };
+        }
+        
+        function handleMessage(data) {
+            switch(data.type) {
+                case 'token':
+                    appendToken(data.content);
+                    break;
+                case 'tool_start':
+                    showToolStart(data.tool, data.args);
+                    break;
+                case 'tool_end':
+                    showToolEnd(data.tool, data.result, data.success);
+                    break;
+                case 'thinking':
+                    showThinking(data.content);
+                    break;
+                case 'image':
+                    showImage(data.url);
+                    break;
+                case 'done':
+                    finishResponse(data.tools_used || []);
+                    break;
+                case 'error':
+                    showError(data.message);
+                    break;
+            }
+        }
+        
+        function sendMessage() {
+            var input = document.getElementById('input');
+            var message = input.value.trim();
+            
+            if (!message || isProcessing) return;
+            
+            if (!ws || ws.readyState !== WebSocket.OPEN) {
+                alert('Not connected. Please wait...');
+                return;
+            }
+            
+            var welcome = document.getElementById('welcome');
+            if (welcome) welcome.style.display = 'none';
+            
+            addMessage('user', message);
+            input.value = '';
+            
+            isProcessing = true;
+            toolsUsed = [];
+            document.getElementById('sendBtn').disabled = true;
+            
+            addAssistantMessage();
+            ws.send(JSON.stringify({ message: message }));
+        }
+        
+        function addMessage(role, content) {
+            var messages = document.getElementById('messages');
+            var div = document.createElement('div');
+            div.className = 'message ' + role;
+            
+            var avatar = role === 'user' ? 'U' : 'AI';
+            var name = role === 'user' ? 'You' : 'Agent';
+            
+            var htmlContent = escapeHtml(content);
+            
+            div.innerHTML = '<div class="message-header"><div class="avatar">' + avatar + '</div><span>' + name + '</span></div><div class="message-content">' + htmlContent + '</div>';
+            
+            messages.appendChild(div);
+            scrollToBottom();
+        }
+        
+        function addAssistantMessage() {
+            var messages = document.getElementById('messages');
+            var div = document.createElement('div');
+            div.className = 'message assistant';
+            div.id = 'currentMessage';
+            
+            div.innerHTML = '<div class="message-header"><div class="avatar">AI</div><span>Agent</span></div><div class="message-content" id="streamingContent"></div><div id="toolsContainer"></div><div class="typing-indicator" id="typingIndicator"><span></span><span></span><span></span></div>';
+            
+            messages.appendChild(div);
+            scrollToBottom();
+        }
+        
+        function appendToken(token) {
+            var content = document.getElementById('streamingContent');
+            var indicator = document.getElementById('typingIndicator');
+            
+            if (content) {
+                content.textContent += token;
+                if (indicator) indicator.style.display = 'none';
+                scrollToBottom();
+            }
+        }
+        
+        function showThinking(thought) {
+            // Show thinking indicator
+            var thinkingDiv = document.getElementById('thinkingIndicator');
+            if (!thinkingDiv) {
+                var container = document.getElementById('toolsContainer');
+                if (!container) return;
+                
+                thinkingDiv = document.createElement('div');
+                thinkingDiv.id = 'thinkingIndicator';
+                thinkingDiv.className = 'tool-call';
+                thinkingDiv.style.borderColor = '#8b5cf6';
+                thinkingDiv.style.color = '#8b5cf6';
+                container.appendChild(thinkingDiv);
+            }
+            
+            thinkingDiv.innerHTML = '<div class="tool-name">💭 Thinking</div><div class="tool-args">' + thought + '</div>';
+            scrollToBottom();
+        }
+        
+        function showToolStart(toolName, args) {
+            toolsUsed.push(toolName);
+            
+            // Remove thinking indicator when tool starts
+            var thinkingDiv = document.getElementById('thinkingIndicator');
+            if (thinkingDiv) thinkingDiv.remove();
+            
+            var container = document.getElementById('toolsContainer');
+            if (!container) return;
+            
+            var div = document.createElement('div');
+            div.className = 'tool-call running';
+            div.id = 'tool-' + toolName;
+            div.innerHTML = '<div class="tool-name">Using: ' + toolName + '</div><div class="tool-args">' + (args || '') + '</div>';
+            
+            container.appendChild(div);
+            scrollToBottom();
+        }
+        
+        function showToolEnd(toolName, result, success) {
+            var div = document.getElementById('tool-' + toolName);
+            if (!div) return;
+            
+            div.className = 'tool-call ' + (success ? 'success' : 'error');
+            
+            var resultDiv = document.createElement('div');
+            resultDiv.className = 'tool-result';
+            resultDiv.textContent = result || 'Done';
+            div.appendChild(resultDiv);
+            scrollToBottom();
+        }
+        
+        function showImage(url) {
+            // Find the last assistant message
+            var msgs = document.querySelectorAll('.message.assistant');
+            var lastMsg = msgs[msgs.length - 1];
+            if (!lastMsg) return;
+            
+            var content = lastMsg.querySelector('.message-content');
+            if (!content) return;
+            
+            // Add image to the message
+            var img = document.createElement('img');
+            img.src = url;
+            img.style.cssText = 'max-width:100%;border-radius:8px;margin-top:10px;cursor:pointer;';
+            img.onerror = function() { this.style.display = 'none'; };
+            img.onclick = function() { window.open(url, '_blank'); };
+            content.appendChild(img);
+            scrollToBottom();
+        }
+        
+        function finishResponse(tools) {
+            isProcessing = false;
+            document.getElementById('sendBtn').disabled = false;
+            
+            var indicator = document.getElementById('typingIndicator');
+            if (indicator) indicator.remove();
+            
+            document.getElementById('statMessages').textContent = document.querySelectorAll('.message').length;
+            document.getElementById('statTools').textContent = toolsUsed.length;
+            
+            var msg = document.getElementById('currentMessage');
+            if (msg) msg.removeAttribute('id');
+            var content = document.getElementById('streamingContent');
+            if (content) content.removeAttribute('id');
+        }
+        
+        function showError(message) {
+            isProcessing = false;
+            document.getElementById('sendBtn').disabled = false;
+            alert('Error: ' + message);
+        }
+        
+        function escapeHtml(text) {
+            if (!text) return '';
+            
+            // Check for [IMAGE:filename] pattern
+            text = text.replace(/\[IMAGE:(.+?\.(?:png|jpg|jpeg|gif))\]/gi, function(match, filename) {
+                return '<img src="/api/workspace/' + sessionId + '/files/' + filename + '" style="max-width:100%;border-radius:8px;margin-top:10px;" onerror="this.style.display=\'none\'">';
+            });
+            
+            // Also check for "Image path:" pattern
+            text = text.replace(/Image path:\s*[^\s]+\//g, function(match) {
+                var filename = match.replace(/.*\//, '').replace(/.*\\/, '');
+                return '<img src="/api/workspace/' + sessionId + '/files/' + filename + '" style="max-width:100%;border-radius:8px;margin-top:10px;" onerror="this.style.display=\'none\'">';
+            });
+            
+            // Escape HTML but preserve img tags
+            var parts = text.split(/(<img[^>]+>)/g);
+            var result = '';
+            for (var i = 0; i < parts.length; i++) {
+                if (parts[i].substring(0, 4) === '<img') {
+                    result += parts[i];
+                } else {
+                    var div = document.createElement('div');
+                    div.textContent = parts[i];
+                    result += div.innerHTML;
+                }
+            }
+            
+            return result;
+        }
+        
+        function handleKeyDown(e) {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                sendMessage();
+            }
+        }
+        
+        function scrollToBottom() {
+            var m = document.getElementById('messages');
+            m.scrollTop = m.scrollHeight;
+        }
+        
+        function clearChat() {
+            if (confirm('Start new conversation?')) {
+                sessionId = 'sess_' + Math.random().toString(36).substr(2, 9);
+                location.reload();
+            }
+        }
+        
+        function useExample(el) {
+            document.getElementById('input').value = el.querySelector('.text').textContent;
+            sendMessage();
+        }
+        
+        function selectModel(model, el) {
+            var provider = model === 'nvidia' || model === 'cerebras' ? 'Cloud' : 'Local';
+            document.getElementById('modelStatus').textContent = 'Model: ' + model + ' (' + provider + ')';
+            document.getElementById('statProvider').textContent = model === 'nvidia' ? 'NVIDIA' : model === 'cerebras' ? 'Cerebras' : 'Ollama';
+            
+            var items = document.querySelectorAll('.model-item');
+            items.forEach(function(item) { item.classList.remove('active'); });
+            if (el) el.classList.add('active');
+            
+            fetch('/api/models/' + model, { method: 'POST' });
+        }
+        
+        // Voice functions (cross-browser)
+        function toggleVoice() {
+            if (!voiceManager) {
+                alert('Voice not available');
+                return;
+            }
+            
+            voiceMode = !voiceMode;
+            var btn = document.getElementById('voiceBtn');
+            
+            if (voiceMode) {
+                btn.textContent = '🔴 Stop Voice';
+                btn.style.background = '#ef4444';
+                
+                voiceManager.startListening(
+                    function(transcript, isFinal) {
+                        document.getElementById('input').value = transcript;
+                        if (isFinal && transcript.trim()) {
+                            sendMessage();
+                        }
+                    },
+                    function(error) {
+                        console.error('Voice error:', error);
+                        alert('Voice error: ' + error);
+                        voiceMode = false;
+                        btn.textContent = '🎤 Voice';
+                        btn.style.background = '#1e1e1e';
+                    }
+                );
+            } else {
+                btn.textContent = '🎤 Voice';
+                btn.style.background = '#1e1e1e';
+                voiceManager.stopListening();
+            }
+        }
+        
+        connectWebSocket();
+    </script>
+</body>
+</html>

@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ultimate AI Agent - Dashboard</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: #0a0a0a;
+            color: #e5e5e5;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .header h1 {
+            font-size: 32px;
+            background: linear-gradient(135deg, #3b82f6, #8b5cf6, #ec4899);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 10px;
+        }
+        .header p { color: #888; font-size: 14px; }
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .card {
+            background: #141414;
+            border: 1px solid #2a2a2a;
+            border-radius: 12px;
+            padding: 20px;
+        }
+        .card h2 {
+            font-size: 16px;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .card h2 .icon { font-size: 20px; }
+        .item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0;
+            border-bottom: 1px solid #1e1e1e;
+            font-size: 13px;
+        }
+        .item:last-child { border-bottom: none; }
+        .item .name { color: #e5e5e5; }
+        .item .status { font-size: 11px; padding: 2px 8px; border-radius: 10px; }
+        .status-active { background: #22c55e; color: white; }
+        .status-free { background: #3b82f6; color: white; }
+        .status-ready { background: #f59e0b; color: black; }
+        .stat-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+        }
+        .stat {
+            background: #1e1e1e;
+            border-radius: 8px;
+            padding: 15px;
+            text-align: center;
+        }
+        .stat .value {
+            font-size: 24px;
+            font-weight: 600;
+            color: #3b82f6;
+        }
+        .stat .label {
+            font-size: 11px;
+            color: #888;
+            margin-top: 5px;
+        }
+        .btn {
+            display: inline-block;
+            padding: 10px 20px;
+            background: #3b82f6;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            cursor: pointer;
+            text-decoration: none;
+            margin-top: 10px;
+        }
+        .btn:hover { background: #2563eb; }
+        .commands {
+            background: #1e1e1e;
+            border-radius: 8px;
+            padding: 15px;
+            font-family: monospace;
+            font-size: 12px;
+            margin-top: 10px;
+        }
+        .commands div { padding: 3px 0; }
+        .commands .cmd { color: #22c55e; }
+        .commands .desc { color: #888; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Ultimate AI Agent Dashboard</h1>
+        <p>The most powerful free AI agent ever built</p>
+    </div>
+    
+    <div class="grid">
+        <!-- Stats -->
+        <div class="card">
+            <h2><span class="icon">📊</span> Statistics</h2>
+            <div class="stat-grid">
+                <div class="stat">
+                    <div class="value">25+</div>
+                    <div class="label">Tools</div>
+                </div>
+                <div class="stat">
+                    <div class="value">5</div>
+                    <div class="label">LLM Providers</div>
+                </div>
+                <div class="stat">
+                    <div class="value">3</div>
+                    <div class="label">Messaging</div>
+                </div>
+                <div class="stat">
+                    <div class="value">$0</div>
+                    <div class="label">Cost</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- AI Models -->
+        <div class="card">
+            <h2><span class="icon">🤖</span> AI Models</h2>
+            <div class="item">
+                <span class="name">Ollama (Local)</span>
+                <span class="status status-active">Active</span>
+            </div>
+            <div class="item">
+                <span class="name">NVIDIA NIM (Cloud)</span>
+                <span class="status status-free">Free</span>
+            </div>
+            <div class="item">
+                <span class="name">Cerebras (Cloud)</span>
+                <span class="status status-free">Free</span>
+            </div>
+            <div class="item">
+                <span class="name">phi3, llama3.1, dolphin-mistral</span>
+                <span class="status status-ready">Ready</span>
+            </div>
+        </div>
+        
+        <!-- API Tools -->
+        <div class="card">
+            <h2><span class="icon">🔧</span> Free API Tools</h2>
+            <div class="item"><span class="name">get_weather</span><span class="status status-free">Free</span></div>
+            <div class="item"><span class="name">define_word</span><span class="status status-free">Free</span></div>
+            <div class="item"><span class="name">get_stock_price</span><span class="status status-free">Free</span></div>
+            <div class="item"><span class="name">nasa_picture_of_day</span><span class="status status-free">Free</span></div>
+            <div class="item"><span class="name">generate_qr_code</span><span class="status status-free">Free</span></div>
+            <div class="item"><span class="name">exchange_rate</span><span class="status status-free">Free</span></div>
+            <div class="item"><span class="name">+ 6 more...</span><span class="status status-ready">Ready</span></div>
+        </div>
+        
+        <!-- Browser Tools -->
+        <div class="card">
+            <h2><span class="icon">🌐</span> Browser Automation</h2>
+            <div class="item"><span class="name">browser_open</span><span class="status status-active">Active</span></div>
+            <div class="item"><span class="name">browser_screenshot</span><span class="status status-active">Active</span></div>
+            <div class="item"><span class="name">browser_extract</span><span class="status status-active">Active</span></div>
+            <div class="item"><span class="name">browser_fill_form</span><span class="status status-active">Active</span></div>
+            <div class="item"><span class="name">browser_click</span><span class="status status-active">Active</span></div>
+        </div>
+        
+        <!-- Extra Tools -->
+        <div class="card">
+            <h2><span class="icon">⚡</span> Extra Tools</h2>
+            <div class="item"><span class="name">calculate</span><span class="status status-active">Active</span></div>
+            <div class="item"><span class="name">generate_password</span><span class="status status-active">Active</span></div>
+            <div class="item"><span class="name">generate_hash</span><span class="status status-active">Active</span></div>
+            <div class="item"><span class="name">base64</span><span class="status status-active">Active</span></div>
+            <div class="item"><span class="name">+ 5 more...</span><span class="status status-ready">Ready</span></div>
+        </div>
+        
+        <!-- Smart Features -->
+        <div class="card">
+            <h2><span class="icon">🧠</span> Smart Features</h2>
+            <div class="item"><span class="name">Memory System</span><span class="status status-active">Active</span></div>
+            <div class="item"><span class="name">Skill System (Self-learning)</span><span class="status status-active">Active</span></div>
+            <div class="item"><span class="name">User Modeling</span><span class="status status-active">Active</span></div>
+            <div class="item"><span class="name">Scheduled Tasks</span><span class="status status-active">Active</span></div>
+        </div>
+        
+        <!-- Messaging -->
+        <div class="card">
+            <h2><span class="icon">💬</span> Messaging</h2>
+            <div class="item"><span class="name">Web UI</span><span class="status status-active">Active</span></div>
+            <div class="item"><span class="name">Telegram Bot</span><span class="status status-ready">Ready</span></div>
+            <div class="item"><span class="name">Discord Bot</span><span class="status status-ready">Ready</span></div>
+            <div class="item"><span class="name">CLI Mode</span><span class="status status-active">Active</span></div>
+        </div>
+        
+        <!-- Commands -->
+        <div class="card" style="grid-column: span 2;">
+            <h2><span class="icon">💻</span> Commands</h2>
+            <div class="commands">
+                <div><span class="cmd">python main.py</span> <span class="desc"># Start web UI</span></div>
+                <div><span class="cmd">python main.py --cli</span> <span class="desc"># Start CLI mode</span></div>
+                <div><span class="cmd">python main.py --telegram</span> <span class="desc"># Start Telegram bot</span></div>
+                <div><span class="cmd">python main.py --discord</span> <span class="desc"># Start Discord bot</span></div>
+                <div><span class="cmd">python main.py --mode uncensored</span> <span class="desc"># Uncensored mode</span></div>
+            </div>
+            <a href="/" class="btn">Open Chat UI</a>
+        </div>
+    </div>
+</body>
+</html>
