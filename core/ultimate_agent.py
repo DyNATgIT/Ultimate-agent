@@ -20,7 +20,7 @@ from .freellm import FreeLLMRouter
 from .voice import VoiceManager, VoiceChat
 from .memory_vector import VectorMemoryManager
 from .hermes_skills import HermesSkillManager
-from .orchestrator import Orchestrator, AgentConfig
+from .orchestrator_pro import ProjectOrchestrator, AgentConfig
 from .config import Config
 from ..tools.registry import ToolRegistry
 
@@ -71,15 +71,16 @@ class UltimateAgent:
         # Skills (from Hermes Agent)
         self.skills = HermesSkillManager(self.workspace_dir) if enable_skills else None
         
-        # Orchestrator (from Arena.ai)
+        # Orchestrator (enhanced with planning, reflection, subagents)
         config = AgentConfig(
             system_prompt=self._get_system_prompt(),
             max_tool_rounds=20,
             max_tokens=2048,
             temperature=0.7,
-            mode=mode
+            mode=mode,
+            planning_enabled=False,  # Keep simple for streaming mode
         )
-        self.orchestrator = Orchestrator(self.llm, self.tools, config)
+        self.orchestrator = ProjectOrchestrator(self.llm, self.tools, config)
         
         # Stats
         self.total_messages = 0

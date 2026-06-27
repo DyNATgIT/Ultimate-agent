@@ -32,6 +32,13 @@ from tools.builtins.document_tools import (
     ReadJSONTool, ReadMarkdownTool, SummarizeDocumentTool
 )
 
+# Project development tools
+from tools.builtins.dev_tools import (
+    CreateProjectTool, GitOpsTool, RunTestsTool, RunLinterTool,
+    InstallDepsTool, CodeReviewTool, ProjectReadTool,
+    GenerateTestsTool, RefactorCodeTool,
+)
+
 
 class ToolRegistry:
     """Registry for managing tools"""
@@ -96,6 +103,17 @@ class ToolRegistry:
         self.register(ReadJSONTool(self.workspace_dir))
         self.register(ReadMarkdownTool(self.workspace_dir))
         self.register(SummarizeDocumentTool(self.workspace_dir))
+        
+        # Project development tools
+        self.register(CreateProjectTool())
+        self.register(GitOpsTool())
+        self.register(RunTestsTool())
+        self.register(RunLinterTool())
+        self.register(InstallDepsTool())
+        self.register(CodeReviewTool())
+        self.register(ProjectReadTool())
+        self.register(GenerateTestsTool())
+        self.register(RefactorCodeTool())
     
     def register(self, tool: Tool):
         """Register a tool"""

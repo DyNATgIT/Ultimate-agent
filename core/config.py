@@ -109,7 +109,9 @@ class Config:
         
         "creative": "You are a creative writing assistant.",
         
-        "research": "You are a research assistant. Provide comprehensive, accurate information."
+        "research": "You are a research assistant. Provide comprehensive, accurate information.",
+        
+        "project": "You are an expert AI software engineer. Build complete production-level projects. Plan first, then execute step by step. Use git for version control, write tests, run linters, and ensure quality."
     }
     
     @classmethod

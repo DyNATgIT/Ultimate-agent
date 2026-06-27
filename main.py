@@ -27,7 +27,7 @@ def main():
     parser.add_argument("--host", default=Config.HOST, help="Host to bind")
     parser.add_argument("--port", type=int, default=Config.PORT, help="Port to bind")
     parser.add_argument("--mode", default="standard", 
-                       choices=["standard", "uncensored", "coding", "creative", "research"],
+                       choices=["standard", "uncensored", "coding", "creative", "research", "project"],
                        help="Agent mode")
     parser.add_argument("--cli", action="store_true", help="Start CLI mode")
     parser.add_argument("--telegram", action="store_true", help="Start Telegram bot")
@@ -141,6 +141,23 @@ async def run_cli(mode: str):
                 print(f"Tools: {len(status['tools'])}")
                 print(f"Memory: {status['memory']}")
                 print()
+                continue
+            
+            # Handle 'set mode <mode>' command
+            if user_input.lower().startswith('set mode '):
+                new_mode = user_input.lower().split('set mode ')[1].strip()
+                allowed = ['standard', 'uncensored', 'coding', 'creative', 'research', 'project']
+                if new_mode in allowed:
+                    agent.set_mode(new_mode)
+                    print(f"Mode changed to: {new_mode}\n")
+                else:
+                    print(f"Unknown mode: {new_mode}. Available: {', '.join(allowed)}\n")
+                continue
+            
+            # Handle 'set mode' without argument
+            if user_input.lower() == 'set mode':
+                print(f"Current mode: {agent.mode}")
+                print(f"Available: standard, uncensored, coding, creative, research, project\n")
                 continue
             
             response = await agent.chat(user_input)
